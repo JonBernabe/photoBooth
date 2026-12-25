@@ -64,15 +64,15 @@ export default function Booth({ onDone }: { onDone: (shots: HTMLCanvasElement[])
 
   if (unsupported || error) {
     return (
-      <p role="alert" className="max-w-md rounded-lg bg-rose-50 p-4 text-rose-800">
+      <p role="alert" className="notice">
         {error ?? "This browser can't use the camera here. Open the page over HTTPS."}
       </p>
     );
   }
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-4">
-      <div className="relative w-full overflow-hidden rounded-2xl bg-black">
+    <div className="flex w-full max-w-xl flex-col items-center gap-5">
+      <div className="camera-frame w-full">
         <video
           ref={videoRef}
           autoPlay
@@ -85,13 +85,13 @@ export default function Booth({ onDone }: { onDone: (shots: HTMLCanvasElement[])
         {count !== null && (
           <span
             aria-hidden
-            className="absolute inset-0 flex items-center justify-center text-8xl font-bold text-white drop-shadow-lg"
+            className="absolute inset-0 m-auto flex size-28 items-center justify-center rounded-full border border-ivory/70 bg-espresso/30 font-serif text-7xl text-ivory lining-nums backdrop-blur-[2px] sm:size-36 sm:text-8xl"
           >
             {count}
           </span>
         )}
       </div>
-      <p aria-live="polite" className="text-sm text-gray-600">
+      <p aria-live="polite" className="font-serif text-lg text-espresso/75 italic">
         {shooting ? `Photo ${Math.min(taken + 1, SHOTS)} of ${SHOTS}${count ? ` in ${count}…` : ""}` : `${SHOTS} photos, 3 seconds apart`}
       </p>
       <button type="button" className="btn" onClick={shoot} disabled={!ready || shooting}>

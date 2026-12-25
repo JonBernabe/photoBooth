@@ -6,7 +6,7 @@ import { isSessionId, sessionPhotoUrl } from "./storage";
 function Message({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <p role="alert" className="max-w-md rounded-lg bg-rose-50 p-4 text-center text-rose-800">{children}</p>
+      <p role="alert" className="notice text-center">{children}</p>
     </main>
   );
 }
@@ -37,12 +37,14 @@ export default function Guest({ id }: { id: string }) {
 
   if (strip) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
-        <h1 className="text-3xl font-bold">Your strip is ready</h1>
+      <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+        <p className="eyebrow -mb-3">Freshly developed</p>
+        <h1 className="text-4xl sm:text-5xl">Your strip is ready</h1>
+        <div className="ornament" aria-hidden />
         <img
           src={strip.url}
           alt="Photo strip: your partner's photos next to yours"
-          className="max-h-[70vh] rounded-lg shadow"
+          className="print max-h-[70vh]"
         />
         <div className="flex gap-3">
           <a className="btn" href={strip.url} download="memory-lane.jpg">
@@ -51,7 +53,7 @@ export default function Guest({ id }: { id: string }) {
           {navigator.canShare?.({ files: [strip.file] }) && (
             <button
               type="button"
-              className="btn"
+              className="btn btn-secondary"
               onClick={() => navigator.share({ files: [strip.file] }).catch(() => {})}
             >
               Share
@@ -63,9 +65,11 @@ export default function Guest({ id }: { id: string }) {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-3xl font-bold">Your partner went first</h1>
-      <p className="text-gray-600">Now it's your turn. Your photos go next to theirs.</p>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+      <p className="eyebrow -mb-3">Part Two</p>
+      <h1 className="text-4xl sm:text-5xl">Your partner went first</h1>
+      <p className="lede">Now it's your turn. Your photos go next to theirs.</p>
+      <div className="ornament" aria-hidden />
       <div className="flex w-full flex-col items-center justify-center gap-6 md:flex-row md:items-start">
         {/* crossOrigin lets the canvas export a strip that contains this image. */}
         <img
@@ -75,15 +79,15 @@ export default function Guest({ id }: { id: string }) {
           alt="Your partner's photos"
           onLoad={() => setStatus("ready")}
           onError={() => setStatus("missing")}
-          className={status === "ready" ? "w-32 rounded-lg shadow md:w-40" : "hidden"}
+          className={status === "ready" ? "print w-32 -rotate-2 md:w-40" : "hidden"}
         />
         {status === "ready" ? (
           <Booth onDone={finish} />
         ) : (
-          <p aria-live="polite" className="text-gray-600">Loading your partner's photos…</p>
+          <p aria-live="polite" className="lede">Loading your partner's photos…</p>
         )}
       </div>
-      {error && <p role="alert" className="text-rose-800">{error}</p>}
+      {error && <p role="alert" className="text-burgundy">{error}</p>}
     </main>
   );
 }

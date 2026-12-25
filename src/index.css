@@ -1,7 +1,149 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ivory: #f7f3eb;
+  --color-cream: #eee6d8;
+  --color-paper: #fdfbf7;
+  --color-burgundy: #713d46;
+  --color-burgundy-deep: #5a2f37;
+  --color-dusty: #c6a3a0;
+  --color-espresso: #342b28;
+  --color-gold: #b49a70;
+  --color-sand: #ded3c3;
+
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", "Lato", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    color: var(--color-espresso);
+    /* soft studio light from above; cream base keeps tall pages seamless where `fixed` is ignored (iOS) */
+    background: var(--color-cream) radial-gradient(120% 80% at 50% 0%, var(--color-paper), var(--color-ivory) 55%, var(--color-cream)) no-repeat fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* film grain on the paper, behind content so photos stay clean */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-dusty) 45%, transparent);
+  }
+}
+
 @layer components {
   .btn {
-    @apply inline-flex cursor-pointer items-center rounded-full bg-rose-600 px-6 py-3 font-semibold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-[3px] border border-burgundy bg-burgundy px-8 py-3.5 text-[0.8rem] font-medium tracking-[0.18em] text-ivory uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn:not(:disabled):hover {
+    @apply border-burgundy-deep bg-burgundy-deep;
+  }
+  .btn-secondary {
+    @apply bg-transparent text-burgundy;
+  }
+  .btn-secondary:not(:disabled):hover {
+    @apply border-burgundy bg-cream;
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] font-medium tracking-[0.32em] text-balance text-burgundy uppercase;
+  }
+
+  .lede {
+    @apply max-w-md font-serif text-xl text-balance text-espresso/75 italic sm:text-2xl;
+  }
+
+  .notice {
+    @apply max-w-md rounded-[3px] border border-dusty/60 bg-cream px-5 py-4 text-burgundy;
+  }
+
+  /* line — heart — line */
+  .ornament {
+    display: grid;
+    place-items: center;
+    width: 9rem;
+    height: 10px;
+    color: color-mix(in oklab, var(--color-gold) 70%, transparent);
+    background:
+      linear-gradient(currentColor 0 0) left center / 3.5rem 1px no-repeat,
+      linear-gradient(currentColor 0 0) right center / 3.5rem 1px no-repeat;
+  }
+  .ornament::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: var(--color-gold);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21S3 15 3 8.8C3 6 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.6C13 5 14.6 4 16.4 4 18.9 4 21 6 21 8.8 21 15 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* a matted print, like a photo from the lab */
+  .print {
+    padding: 0.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-sand);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(52 43 40 / 0.06),
+      0 18px 36px -18px rgb(52 43 40 / 0.35);
+  }
+
+  .camera-frame {
+    --pad: 0.75rem;
+    position: relative;
+    padding: var(--pad);
+    background: var(--color-paper);
+    border: 1px solid var(--color-sand);
+    border-radius: 4px;
+    box-shadow:
+      0 1px 2px rgb(52 43 40 / 0.06),
+      0 24px 48px -24px rgb(52 43 40 / 0.35);
+  }
+  @media (width >= 40rem) {
+    .camera-frame {
+      --pad: 1rem;
+    }
+  }
+  .camera-frame > video {
+    border-radius: 2px;
+    background: var(--color-espresso);
+    /* gold hairline in the mat */
+    outline: 1px solid color-mix(in oklab, var(--color-gold) 40%, transparent);
+    outline-offset: 4px;
+  }
+  /* viewfinder corner marks over the preview */
+  .camera-frame::after {
+    --mark: rgb(247 243 235 / 0.7);
+    content: "";
+    position: absolute;
+    inset: calc(var(--pad) + 14px);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--mark) 0 0) top left / 20px 1px,
+      linear-gradient(var(--mark) 0 0) top left / 1px 20px,
+      linear-gradient(var(--mark) 0 0) top right / 20px 1px,
+      linear-gradient(var(--mark) 0 0) top right / 1px 20px,
+      linear-gradient(var(--mark) 0 0) bottom left / 20px 1px,
+      linear-gradient(var(--mark) 0 0) bottom left / 1px 20px,
+      linear-gradient(var(--mark) 0 0) bottom right / 20px 1px,
+      linear-gradient(var(--mark) 0 0) bottom right / 1px 20px;
+    background-repeat: no-repeat;
   }
 }
