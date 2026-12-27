@@ -13,6 +13,16 @@
 
   --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-sans: "Inter", "Lato", system-ui, sans-serif;
+
+  --animate-flash: flash 500ms ease-out forwards;
+  @keyframes flash {
+    from {
+      opacity: 0.85;
+    }
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

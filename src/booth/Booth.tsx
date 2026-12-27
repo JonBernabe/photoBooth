@@ -90,6 +90,19 @@ export default function Booth({ onDone }: { onDone: (shots: HTMLCanvasElement[])
             {count}
           </span>
         )}
+        {taken > 0 && (
+          // key remounts it per shot so the flash replays
+          <span key={taken} aria-hidden className="absolute inset-0 rounded-[3px] bg-paper animate-flash motion-reduce:hidden" />
+        )}
+      </div>
+      {/* hidden from screen readers: the status line below already announces progress */}
+      <div aria-hidden className="flex gap-2">
+        {Array.from({ length: SHOTS }, (_, i) => (
+          <span
+            key={i}
+            className={`h-4 w-6 rounded-[2px] border transition-colors duration-300 ${i < taken ? "border-burgundy bg-burgundy" : "border-burgundy/40"}`}
+          />
+        ))}
       </div>
       <p aria-live="polite" className="font-serif text-lg text-espresso/75 italic">
         {shooting ? `Photo ${Math.min(taken + 1, SHOTS)} of ${SHOTS}${count ? ` in ${count}…` : ""}` : `${SHOTS} photos, 3 seconds apart`}
