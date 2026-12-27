@@ -6,29 +6,45 @@ import { isSessionId, sessionPhotoUrl } from "./storage";
 function Message({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <p role="alert" className="notice text-center">{children}</p>
+      <p role="alert" className="notice text-center">
+        {children}
+      </p>
     </main>
   );
 }
 
-/** Partner B: sees Partner A's photos, takes theirs, gets the combined strip. */
 export default function Guest({ id }: { id: string }) {
   const partnerRef = useRef<HTMLImageElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "missing">(
+    "loading",
+  );
   const [strip, setStrip] = useState<{ url: string; file: File } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (!isSessionId(id)) return <Message>This link looks broken. Ask your partner to send it again.</Message>;
+  if (!isSessionId(id))
+    return (
+      <Message>
+        This link looks broken. Ask your partner to send it again.
+      </Message>
+    );
   if (status === "missing") {
-    return <Message>We couldn't find your partner's photos. The link may be wrong, or the photos were removed.</Message>;
+    return (
+      <Message>
+        We couldn't find your partner's photos. The link may be wrong, or the
+        photos were removed.
+      </Message>
+    );
   }
 
   async function finish(shots: HTMLCanvasElement[]) {
     setError(null);
     try {
       const blob = await toJpeg(composeStrip(partnerRef.current!, shots));
-      // shortcut: object URL is never revoked; fine while it's one strip per page load.
-      setStrip({ url: URL.createObjectURL(blob), file: new File([blob], "memory-lane.jpg", { type: "image/jpeg" }) });
+
+      setStrip({
+        url: URL.createObjectURL(blob),
+        file: new File([blob], "memory-lane.jpg", { type: "image/jpeg" }),
+      });
     } catch (e) {
       console.error(e);
       setError("Couldn't make your strip. Please take your photos again.");
@@ -54,7 +70,9 @@ export default function Guest({ id }: { id: string }) {
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => navigator.share({ files: [strip.file] }).catch(() => {})}
+              onClick={() =>
+                navigator.share({ files: [strip.file] }).catch(() => {})
+              }
             >
               Share
             </button>
@@ -79,15 +97,23 @@ export default function Guest({ id }: { id: string }) {
           alt="Your partner's photos"
           onLoad={() => setStatus("ready")}
           onError={() => setStatus("missing")}
-          className={status === "ready" ? "print w-32 -rotate-2 md:w-40" : "hidden"}
+          className={
+            status === "ready" ? "print w-32 -rotate-2 md:w-40" : "hidden"
+          }
         />
         {status === "ready" ? (
           <Booth onDone={finish} />
         ) : (
-          <p aria-live="polite" className="lede">Loading your partner's photos…</p>
+          <p aria-live="polite" className="lede">
+            Loading your partner's photos…
+          </p>
         )}
       </div>
-      {error && <p role="alert" className="text-burgundy">{error}</p>}
+      {error && (
+        <p role="alert" className="text-burgundy">
+          {error}
+        </p>
+      )}
     </main>
   );
 }
